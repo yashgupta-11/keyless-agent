@@ -13,7 +13,9 @@
     "sandbox",
     "secret-scanning",
     "leak-detection",
-    "mcp"
+    "mcp",
+    "agent-security",
+    "pre-commit"
   ],
   "homepage": "https://github.com/yashgupta-11/keyless-agent#readme",
   "bugs": {

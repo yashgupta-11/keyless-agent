@@ -23,7 +23,9 @@ A full Claude Code session as the child of `run` was not tried. The proxy path i
 
 ## Install and a first session
 
-Install with `npm install -g keyless-agent` (default vault `~/.keyless-agent`). The session below ran on macOS from the packed tarball with `KEYLESS_AGENT_HOME` and `KEYLESS_AGENT_USER_HOME` pointing at throwaway folders, shown as `<home>` and `<project>`, with a key made up at run time. In a real session, `secret add` asks for the value without echo.
+Install with `npm install -g keyless-agent` (default vault `~/.keyless-agent`). The agent skill installs with `npx skills add yashgupta-11/keyless-agent`, or in Claude Code with `/plugin marketplace add yashgupta-11/keyless-agent` followed by `/plugin install keyless-agent@keyless-agent`; both need the `keyless-agent` command installed as above. A [pre-commit](https://pre-commit.com) hook is in `.pre-commit-hooks.yaml` (hook id `keyless-agent`).
+
+The session below ran on macOS from the packed tarball with `KEYLESS_AGENT_HOME` and `KEYLESS_AGENT_USER_HOME` pointing at throwaway folders, shown as `<home>` and `<project>`, with a key made up at run time. In a real session, `secret add` asks for the value without echo.
 
 ```console
 $ keyless-agent init

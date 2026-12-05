@@ -1,0 +1,13 @@
+{
+  "name": "keyless-agent",
+  "version": "0.1.0",
+  "description": "The keyless-agent skill: how an agent uses API keys through keyless-agent placeholders, and how it finds and cleans keys leaked into agent files. Needs the keyless-agent command (npm install -g keyless-agent).",
+  "author": {
+    "name": "Yash Gupta"
+  },
+  "homepage": "https://github.com/yashgupta-11/keyless-agent#readme",
+  "repository": "https://github.com/yashgupta-11/keyless-agent",
+  "license": "Apache-2.0",
+  "keywords": ["agent-security", "api-keys", "secret-scanning"],
+  "skills": ["./skill"]
+}

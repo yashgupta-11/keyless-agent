@@ -1,0 +1,14 @@
+{
+  "name": "keyless-agent",
+  "description": "keyless-agent for Claude Code: the agent skill.",
+  "owner": {
+    "name": "Yash Gupta"
+  },
+  "plugins": [
+    {
+      "name": "keyless-agent",
+      "source": "./",
+      "description": "The keyless-agent skill: how an agent uses API keys through keyless-agent placeholders, and how it finds and cleans keys leaked into agent files. Needs the keyless-agent command (npm install -g keyless-agent)."
+    }
+  ]
+}
