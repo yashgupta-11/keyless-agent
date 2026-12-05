@@ -9,9 +9,10 @@ import path from 'node:path';
 const root = path.join(import.meta.dirname, '..');
 const json = (rel: string) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
 
-test('Claude Code plugin: version follows package.json, and the skill folder it names exists', () => {
+test('Claude Code plugin: version follows package.json, and its skill is the packaged one', () => {
   const pkg = json('package.json');
-  const plugin = json('.claude-plugin/plugin.json');
+  const dir = `plugins/${pkg.name}`;
+  const plugin = json(`${dir}/.claude-plugin/plugin.json`);
   const market = json('.claude-plugin/marketplace.json');
   // Claude Code keeps users on the plugin's version until it changes, so a release that
   // left it behind would never reach plugin users.
@@ -20,10 +21,13 @@ test('Claude Code plugin: version follows package.json, and the skill folder it 
   // The install id is <entry name>@<marketplace>; the skill prefix is the manifest name.
   // Docs: keep the two names the same, or installs by the manifest name fail.
   assert.deepEqual(market.plugins.map((p: { name: string }) => p.name), [plugin.name]);
-  assert.equal(market.plugins[0].source, './');
-  for (const dir of plugin.skills) {
-    assert.ok(fs.existsSync(path.join(root, dir, pkg.name, 'SKILL.md')), `${dir}/${pkg.name}/SKILL.md`);
-  }
+  // The plugin sits in its own folder: Claude Code copies the whole source folder into its
+  // cache and installs the dependencies of any package-lock.json there, so a source of
+  // "./" would copy the repository and about 30 MB of devDependencies for one skill.
+  assert.equal(market.plugins[0].source, `./${dir}`);
+  // Its skill is a copy of the packaged skill: edit skill/, then copy it over.
+  const copy = fs.readFileSync(path.join(root, dir, 'skills', pkg.name, 'SKILL.md'), 'utf8');
+  assert.equal(copy, fs.readFileSync(path.join(root, 'skill', pkg.name, 'SKILL.md'), 'utf8'), `${dir}/skills/${pkg.name}/SKILL.md differs from skill/${pkg.name}/SKILL.md`);
 });
 
 test('pre-commit hook list: runs the precommit command once per commit, without file names', () => {

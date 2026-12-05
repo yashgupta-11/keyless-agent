@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "keyless-agent",
-      "source": "./",
+      "source": "./plugins/keyless-agent",
       "description": "The keyless-agent skill: how an agent uses API keys through keyless-agent placeholders, and how it finds and cleans keys leaked into agent files. Needs the keyless-agent command (npm install -g keyless-agent)."
     }
   ]

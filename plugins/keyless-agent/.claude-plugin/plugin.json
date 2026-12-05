@@ -8,6 +8,5 @@
   "homepage": "https://github.com/yashgupta-11/keyless-agent#readme",
   "repository": "https://github.com/yashgupta-11/keyless-agent",
   "license": "Apache-2.0",
-  "keywords": ["agent-security", "api-keys", "secret-scanning"],
-  "skills": ["./skill"]
+  "keywords": ["agent-security", "api-keys", "secret-scanning"]
 }
