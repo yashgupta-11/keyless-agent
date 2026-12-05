@@ -8,3 +8,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # @types/node follows the oldest supported Node line (engines: >=22.13), so a
+    # major bump would let code typecheck against APIs Node 22 does not have.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
