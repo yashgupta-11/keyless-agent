@@ -458,14 +458,16 @@ test('a value split across shell quoting is replaced with every quote kept, so t
 });
 
 test('scan time grows linearly with the line and stays close to a line with no quotes', () => {
-  // Measured, not assumed: the best of three runs, sizes four times apart. Linear work
-  // gives a ratio near 4; work that multiplies per nesting level or retries a failed
-  // literal from every quote gives 8 to 16. The second check bounds the cost of the
-  // views against the raw rules alone on a line of the same length.
+  // Measured, not assumed: the best of five runs, sizes eight times apart. Linear work
+  // gives a ratio near 8; work that multiplies per nesting level or retries a failed
+  // literal from every quote gives 16 to 64. Sizes four times apart with a limit of 6
+  // left too little room: a busy hosted runner measured linear code at 6.1. The second
+  // check bounds the cost of the views against the raw rules alone on a line of the
+  // same length.
   const d = createDetector({ known: [] });
   const best = (line: string) => {
     let b = Infinity;
-    for (let r = 0; r < 3; r++) {
+    for (let r = 0; r < 5; r++) {
       const a = performance.now();
       d.scan(line);
       b = Math.min(b, performance.now() - a);
@@ -475,10 +477,10 @@ test('scan time grows linearly with the line and stays close to a line with no q
   const src = fs.readFileSync(new URL(import.meta.url), 'utf8');
   const transcript = (k: number) => JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', content: Array.from({ length: k }, () => src).join('\n') }] } });
   const dense = (n: number) => JSON.stringify({ type: 'tool_result', content: JSON.stringify({ cmd: Array.from({ length: n }, (_, i) => `echo \\"a${i}\\" 'b' \\\\\\"c\\\\\\"`).join('\\n') }) });
-  const t1 = best(transcript(4));
+  const t1 = best(transcript(2));
   const big = transcript(16);
   const t4 = best(big);
-  assert.ok(t4 / t1 < 6, `transcript line: 4 times the input took ${(t4 / t1).toFixed(1)} times as long`);
+  assert.ok(t4 / t1 < 16, `transcript line: 8 times the input took ${(t4 / t1).toFixed(1)} times as long`);
   // The ratio to a plain line depends on the machine: on one development machine the fixed code
   // measured about 9 and the slow version this check was written against (views built over the
   // whole line) measured 166; hosted CI runners measured the fixed code at 56 to 64.
@@ -486,6 +488,6 @@ test('scan time grows linearly with the line and stays close to a line with no q
   const plain = best('word '.repeat(Math.ceil(big.length / 5)));
   assert.ok(t4 / plain < 100, `transcript line: ${(t4 / plain).toFixed(1)} times a line without quotes`);
   const d1 = best(dense(500));
-  const d4 = best(dense(2000));
-  assert.ok(d4 / d1 < 6, `escaped quotes: 4 times the input took ${(d4 / d1).toFixed(1)} times as long`);
+  const d4 = best(dense(4000));
+  assert.ok(d4 / d1 < 16, `escaped quotes: 8 times the input took ${(d4 / d1).toFixed(1)} times as long`);
 });
