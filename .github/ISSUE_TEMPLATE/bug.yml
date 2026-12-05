@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste a key, a token, a password or a vault file here, not even an expired one. Security problems go to the private report form instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and what it printed, with any key replaced by its placeholder.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: keyless-agent version
+      description: Output of keyless-agent --version
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node version
+      description: Output of node --version
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Linux
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: osversion
+    attributes:
+      label: OS version
+      description: For example macOS 27.2 or Ubuntu 24.04
+  - type: input
+    id: agent
+    attributes:
+      label: Agent or client
+      description: The program run under keyless-agent (Claude Code, Codex, curl, an SDK) and its version

@@ -1,0 +1,61 @@
+{
+  "name": "keyless-agent",
+  "version": "0.1.0",
+  "description": "Coding agents call APIs with placeholders; a local proxy adds the real key only for the hosts it belongs to. Plus a cleaner for keys already leaked into agent files.",
+  "keywords": [
+    "ai-agents",
+    "coding-agent",
+    "claude-code",
+    "codex",
+    "api-keys",
+    "secrets",
+    "proxy",
+    "sandbox",
+    "secret-scanning",
+    "leak-detection",
+    "mcp"
+  ],
+  "homepage": "https://github.com/yashgupta-11/keyless-agent#readme",
+  "bugs": {
+    "url": "https://github.com/yashgupta-11/keyless-agent/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yashgupta-11/keyless-agent.git"
+  },
+  "license": "Apache-2.0",
+  "author": "Yash Gupta",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "keyless-agent": "dist/cli.js"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "NOTICE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "prepack": "npm run clean && npm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test --test-concurrency=1 --test-timeout=120000 'test/**/*.test.ts'",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}

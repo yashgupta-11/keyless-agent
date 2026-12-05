@@ -1,0 +1,71 @@
+name: CI
+
+# In a private copy of this repository only the Linux jobs run on a push or a
+# pull request: private repositories pay for runner minutes, and macOS and
+# Windows minutes count ten and two times. A public repository runs every
+# system on every push, and a private one can run them once by hand ("Run
+# workflow" with "all systems" ticked).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      all_systems:
+        description: Run every system, not only Linux
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # macOS is the tested platform. Linux is experimental: its job installs bubblewrap
+    # and runs the same suite; tests that need macOS skip there and say why.
+    name: ${{ matrix.os }}, Node ${{ matrix.node }}${{ matrix.os == 'ubuntu-latest' && ' (experimental)' || '' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON((!github.event.repository.private || inputs.all_systems) && '["macos-latest","ubuntu-latest"]' || '["ubuntu-latest"]') }}
+        node: ['22', '24', '26']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install bubblewrap and allow unprivileged user namespaces (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          # Ubuntu 24.04 restricts unprivileged user namespaces with AppArmor, which
+          # bubblewrap needs. keyless-agent refuses to run there until this is allowed.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+
+  package:
+    name: Package contents and exports
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: npm pack --dry-run holds only what should ship
+        run: |
+          npm pack --dry-run --json > pack.json
+          node scripts/check-pack.mjs pack.json
+      - name: publint
+        run: npx --yes publint@0.3.25 --strict
+      - name: are the types wrong (ESM only)
+        run: npx --yes @arethetypeswrong/cli@0.18.5 --pack . --profile esm-only

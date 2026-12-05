@@ -1,0 +1,39 @@
+# Publishes to npm with trusted publishing (OIDC) when a version tag is pushed to the
+# public repository. Nothing runs from the private development repository, and nothing
+# runs without a pushed tag that equals package.json's version. The publish is staged:
+# a maintainer approves it on npmjs.com with 2FA before the version is public.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.repository == 'yashgupta-11/keyless-agent'
+    runs-on: macos-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - name: The tag equals the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$version" ]; then echo "tag $TAG does not match package.json $version" >&2; exit 1; fi
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm stage publish --access public

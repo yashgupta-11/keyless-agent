@@ -1,0 +1,11 @@
+.DS_Store
+*.log
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+.claude/worktrees/
+node_modules/
+dist/
+coverage/
