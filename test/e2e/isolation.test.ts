@@ -294,8 +294,10 @@ describe('the sandboxed child', { skip: !mac && 'sandbox tests run on macOS (bub
     fs.writeFileSync(path.join(app, 'Contents', 'MacOS', 'probe'), `#!/bin/sh\nod -An -tx1 "${home}/master.key" > "${marker}" 2>&1\n`, { mode: 0o755 });
     const wait = () => new Promise((res) => setTimeout(res, 2500));
     // Control: the same child with no sandbox gets the probe started, and it reads the key.
+    // LaunchServices registers a freshly written app before it starts it, which took longer than
+    // the fixed wait on a hosted CI runner, so the control polls for up to 20 seconds.
     await runCli(['run', '-q', '--no-sandbox', '--', 'sh', '-c', `/usr/bin/open -g -j "${app}"`], env);
-    await wait();
+    for (let i = 0; i < 40 && !fs.existsSync(marker); i++) await new Promise((res) => setTimeout(res, 500));
     assert.ok(fs.existsSync(marker), 'control: the probe app ran');
     fs.unlinkSync(marker);
     const r = await runCli(['run', '-q', '--', 'sh', '-c', `/usr/bin/open -g -j "${app}"; echo "open=$?"`], env);

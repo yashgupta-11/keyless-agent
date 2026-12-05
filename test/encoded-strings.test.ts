@@ -479,8 +479,12 @@ test('scan time grows linearly with the line and stays close to a line with no q
   const big = transcript(16);
   const t4 = best(big);
   assert.ok(t4 / t1 < 6, `transcript line: 4 times the input took ${(t4 / t1).toFixed(1)} times as long`);
+  // The ratio to a plain line depends on the machine: on one development machine the fixed code
+  // measured about 9 and the slow version this check was written against (views built over the
+  // whole line) measured 166; hosted CI runners measured the fixed code at 56 to 64.
+  // 100 passes the fixed code on both and fails the slow version.
   const plain = best('word '.repeat(Math.ceil(big.length / 5)));
-  assert.ok(t4 / plain < 40, `transcript line: ${(t4 / plain).toFixed(1)} times a line without quotes`);
+  assert.ok(t4 / plain < 100, `transcript line: ${(t4 / plain).toFixed(1)} times a line without quotes`);
   const d1 = best(dense(500));
   const d4 = best(dense(2000));
   assert.ok(d4 / d1 < 6, `escaped quotes: 4 times the input took ${(d4 / d1).toFixed(1)} times as long`);
