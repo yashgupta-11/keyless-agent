@@ -1,6 +1,6 @@
 {
   "name": "keyless-agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The keyless-agent skill: how an agent uses API keys through keyless-agent placeholders, and how it finds and cleans keys leaked into agent files. Needs the keyless-agent command (npm install -g keyless-agent).",
   "author": {
     "name": "Yash Gupta"

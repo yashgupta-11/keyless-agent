@@ -4,7 +4,19 @@ All notable changes to keyless-agent are listed here. While the version is 0.x, 
 change that breaks the command line, the library API or a file format on disk bumps
 the minor version (0.1 to 0.2) and is listed under "Breaking"; fixes bump the patch.
 
-## 0.1.0 (unreleased)
+## 0.1.1 (2026-12-05)
+
+### Added
+
+- Claude Code plugin: `/plugin marketplace add yashgupta-11/keyless-agent` installs the skill.
+- `.pre-commit-hooks.yaml`, so the pre-commit framework can run `keyless-agent precommit` on staged changes.
+- The README names the `npx skills add` install line for the skill.
+
+### Changed
+
+- npm keywords; tests whose timing limits failed on hosted CI runners now measure with more margin.
+
+## 0.1.0 (2026-12-05)
 
 First release.
 

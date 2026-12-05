@@ -1,6 +1,6 @@
 # keyless-agent
 
-keyless-agent is a local tool that lets coding agents use API keys without holding them, and that finds and removes keys already written into the files agents own. It combines an encrypted vault, a sandboxed runner, a local HTTPS proxy, a leak cleaner, and git and Claude Code hooks. It ships as the `keyless-agent` npm package (version 0.1.0) with zero runtime dependencies. It runs locally without Docker or a server, and needs no account.
+keyless-agent is a local tool that lets coding agents use API keys without holding them, and that finds and removes keys already written into the files agents own. It combines an encrypted vault, a sandboxed runner, a local HTTPS proxy, a leak cleaner, and git and Claude Code hooks. It ships as the `keyless-agent` npm package (version 0.1.1) with zero runtime dependencies. It runs locally without Docker or a server, and needs no account.
 
 Coding agents write keys into files during normal work. When a user approves a command in Claude Code with "Yes, and don't ask again", Claude Code saves it verbatim in `.claude/settings.local.json` at the repository root. A command with a literal key, such as `Bash(curl -H "Authorization: Bearer ...")`, keeps the key in that file.
 

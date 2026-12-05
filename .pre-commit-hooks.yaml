@@ -14,7 +14,7 @@
 - id: keyless-agent
   name: keyless-agent
   description: Refuses a commit whose staged agent files, .env files or transcripts hold secrets, or whose staged files hold a keyless-agent vault value. Checks staged changes only.
-  entry: npx --yes keyless-agent@0.1.0 precommit
+  entry: npx --yes keyless-agent@0.1.1 precommit
   language: system
   pass_filenames: false
   always_run: true
