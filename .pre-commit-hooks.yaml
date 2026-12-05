@@ -2,7 +2,8 @@
 # `keyless-agent hooks git`.
 #
 # - `keyless-agent precommit` reads the staged files from git's index itself, so pre-commit
-#   passes it no file names and runs it on every commit.
+#   passes it no file names and runs it on every commit. With nothing staged (CI running
+#   `pre-commit run --all-files`) it has nothing to check and passes.
 # - language: system with a pinned npx, not language: node. pre-commit's node language
 #   installs this repository from git, and npm runs a git dependency's build in the global
 #   context of that install, so the TypeScript build has no devDependencies and fails
@@ -12,7 +13,7 @@
 # - Needs Node 22.13 or later on PATH, as the package itself does.
 - id: keyless-agent
   name: keyless-agent
-  description: Refuses a commit whose staged agent files, .env files or transcripts hold secrets, or whose staged files hold a keyless-agent vault value.
+  description: Refuses a commit whose staged agent files, .env files or transcripts hold secrets, or whose staged files hold a keyless-agent vault value. Checks staged changes only.
   entry: npx --yes keyless-agent@0.1.0 precommit
   language: system
   pass_filenames: false
